@@ -62,6 +62,8 @@ export interface GecitState {
   https_upgrade: boolean;
   route_all: boolean;
   gaming_safe: boolean;
+  /** Stremio's own speed limits are raised. */
+  stremio_boost: boolean;
   /** The first-run guide was seen. */
   onboarded: boolean;
   autostart: boolean;
@@ -312,6 +314,7 @@ const mockState: GecitState = {
   https_upgrade: true,
   route_all: true,
   gaming_safe: false,
+  stremio_boost: false,
   onboarded: true,
   autostart: false,
   close_to_tray: true,

@@ -65,6 +65,10 @@ pub struct Config {
     pub dns_system_fallback: bool,
     /// Gaming Safe Mode: game launchers' and services' sites go directly.
     pub gaming_safe: bool,
+    /// Raise the speed limits in Stremio's own settings (stremio.rs).
+    pub stremio_boost: bool,
+    /// Stremio's torrent profile before that (put back when it goes off).
+    pub stremio_previous: Option<serde_json::Map<String, serde_json::Value>>,
     /// The first-run guide was seen. A settings file from before the guide
     /// existed counts as seen (only new installs get it).
     #[serde(default = "seen_before")]
@@ -97,6 +101,8 @@ impl Default for Config {
             dns_resolvers: Vec::new(),
             dns_system_fallback: true,
             gaming_safe: false,
+            stremio_boost: false,
+            stremio_previous: None,
             onboarded: false,
             previous_proxy: None,
         }

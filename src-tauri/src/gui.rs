@@ -457,6 +457,7 @@ pub fn run(minimized: bool) {
             if auto {
                 core.run_probe(true);
             }
+            core.keep_stremio_boost();
             check_for_updates_now_and_then(core.inner().clone());
             watch_network(core.inner().clone());
             // warp-cli can be slow: the window doesn't wait for it.

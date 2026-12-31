@@ -95,6 +95,15 @@ export default function Settings({ state, refresh }: PageProps) {
             checked={state.https_upgrade}
             onChange={(v) => set('https_upgrade', v)}
           />
+          <SwitchRow
+            title={t('Stremio’yu hızlandır', 'Speed up Stremio')}
+            description={t(
+              'Stremio indirmeyi kendi ayarıyla 3,7 MB/s’de sınırlar, bu yüzden yüksek kaliteli videolar takılır. Bu seçenek Stremio’yu “Hızlı” profiline alır (en fazla 39 MB/s) ve açacağın bir sonraki videoda geçerli olur. Kapatınca önceki ayarın geri gelir. Az kişinin paylaştığı bir videoyu hızlandıramaz.',
+              'Stremio caps its own downloads at 3.7 MB/s, so high-bitrate video stalls. This switches Stremio to its “Fast” profile (up to 39 MB/s) and applies to the next video you open. Turning it off restores your previous setting. It can’t help a video that few people share.',
+            )}
+            checked={state.stremio_boost}
+            onChange={(v) => set('stremio_boost', v)}
+          />
           <SettingRow
             title={t('Port', 'Port')}
             description={t('TRustDPI’ın 127.0.0.1 üzerinde dinlediği port. Değiştirirsen TRustDPI yeniden başlar.', 'The port TRustDPI listens on at 127.0.0.1. Changing it restarts TRustDPI.')}

@@ -15,6 +15,7 @@ mod lang;
 mod mac_proxy;
 mod profiles;
 mod service;
+mod stremio;
 mod system;
 mod update;
 

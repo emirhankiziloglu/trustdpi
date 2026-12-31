@@ -199,6 +199,13 @@ Windows proxy ayarı açıkken tüm `http://` adresleri (yerel ağ hariç) TRust
 ayarına uymayan programlar (bazı oyun başlatıcıları gibi) bundan yararlanamaz; onlara TRustDPI'ı HTTP ya da
 SOCKS5 proxy olarak elle verebilirsin. **Ayarlar → HTTP indirmelerini HTTPS'e yükselt** ile kapatılabilir.
 
+## Stremio'yu hızlandırma
+
+Stremio'nun yayın sunucusu varsayılan profilde indirmeyi kendisi 3,67 MB/s'de sınırlar; yüksek kaliteli bir video
+bundan fazlasını isteyebilir. **Ayarlar → Stremio'yu hızlandır** Stremio'yu kendi "Hızlı" profiline alır (200 bağlantı,
+39 MB/s sınır), kapatınca önceki ayarı geri koyar. Aralık 2026'da açık lisanslı dört filmle ölçülen: 3,3-3,9 MB/s
+yerine 7,5-14 MB/s, ilk veri daha erken. Bu trafik TRustDPI'dan geçmez; az kişinin paylaştığı bir videoyu da hızlandıramaz.
+
 ## WARP: tüm trafik şifreli
 
 Bazı programlar (oyun başlatıcıları gibi) Windows proxy ayarına hiç bakmaz; sesli sohbetin sesi (UDP) de
@@ -327,6 +334,8 @@ small Rust program: no services, drivers, DLL injection or administrator rights.
   strategy results, a site list with presets, light and dark themes, Turkish, English, Russian and Spanish,
   and a notification-area icon. No list of visited sites is kept: only counts and when Discord's traffic last
   went through.
+- **Settings → Speed up Stremio** (off by default): Stremio caps its own downloads at 3.67 MB/s; this switches it
+  to its "Fast" profile and puts the old one back when turned off (3.3-3.9 → 7.5-14 MB/s measured).
 - HTTP → HTTPS upgrade: Türk Telekom throttles plain HTTP downloads (0.31 MB/s measured, 62 MB/s for the
   same file over HTTPS). TRustDPI fetches `http://` downloads from the same server over HTTPS (71 MB/s through
   TRustDPI), falling back to HTTP when the server can't.

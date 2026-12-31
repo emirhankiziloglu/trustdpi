@@ -54,6 +54,7 @@ pub struct State {
     https_upgrade: bool,
     route_all: bool,
     gaming_safe: bool,
+    stremio_boost: bool,
     onboarded: bool,
     autostart: bool,
     close_to_tray: bool,
@@ -285,6 +286,7 @@ impl Core {
             https_upgrade: cfg.https_upgrade,
             route_all: cfg.route_all,
             gaming_safe: cfg.gaming_safe,
+            stremio_boost: cfg.stremio_boost,
             onboarded: cfg.onboarded,
             autostart: system::autostart(),
             close_to_tray: cfg.close_to_tray,
@@ -698,6 +700,7 @@ impl Core {
                 }
                 return Ok(());
             }
+            "stremio_boost" => self.set_stremio_boost(as_bool()?)?,
             "autostart" => system::set_autostart(as_bool()?).map_err(|e| e.to_string())?,
             "close_to_tray" => self.cfg.lock().unwrap().close_to_tray = as_bool()?,
             "restart_discord_at_start" => self.cfg.lock().unwrap().restart_discord_at_start = as_bool()?,
@@ -888,6 +891,46 @@ impl Core {
         })
     }
 
+    /// Raise Stremio's own speed limits, or put them back as they were.
+    fn set_stremio_boost(&self, on: bool) -> Result<(), String> {
+        let stremio = crate::stremio::Stremio::here();
+        if on {
+            let before = stremio.boost(false)?;
+            let mut cfg = self.cfg.lock().unwrap();
+            cfg.stremio_boost = true;
+            if before.is_some() {
+                cfg.stremio_previous = before;
+            }
+            return Ok(());
+        }
+        let previous = self.cfg.lock().unwrap().stremio_previous.clone();
+        if let Some(p) = &previous {
+            stremio.restore(p)?;
+        }
+        let mut cfg = self.cfg.lock().unwrap();
+        cfg.stremio_boost = false;
+        cfg.stremio_previous = None;
+        Ok(())
+    }
+
+    /// At start: raise the limits again if Stremio went back to its default
+    /// profile (a reinstall). A profile picked in Stremio is left alone.
+    pub fn keep_stremio_boost(self: &Arc<Self>) {
+        if !self.cfg.lock().unwrap().stremio_boost {
+            return;
+        }
+        let core = self.clone();
+        std::thread::spawn(move || match crate::stremio::Stremio::here().boost(true) {
+            Ok(Some(before)) => {
+                let mut cfg = core.cfg.lock().unwrap();
+                cfg.stremio_previous = Some(before);
+                let _ = cfg.save();
+            }
+            Ok(None) => {}
+            Err(e) => log::warn!("{e}"),
+        });
+    }
+
     /// The settings to move to another computer or keep as a backup, as JSON
     /// (not the proxy setting to put back, nor anything else about this PC).
     pub fn export_settings(&self) -> String {
@@ -904,6 +947,7 @@ impl Core {
             "domains": c.domains,
             "excluded": c.excluded,
             "gaming_safe": c.gaming_safe,
+            "stremio_boost": c.stremio_boost,
             "language": c.language,
             "theme": c.theme,
             "close_to_tray": c.close_to_tray,
@@ -989,7 +1033,7 @@ impl Core {
 const SETTINGS_FORMAT: &str = "trustdpi-settings";
 
 /// The settings a settings file may hold, in the order they're applied.
-const SETTINGS_ORDER: [&str; 17] = [
+const SETTINGS_ORDER: [&str; 18] = [
     "strategy",
     "auto_strategy",
     "doh",
@@ -1000,6 +1044,7 @@ const SETTINGS_ORDER: [&str; 17] = [
     "domains",
     "excluded",
     "gaming_safe",
+    "stremio_boost",
     "language",
     "theme",
     "close_to_tray",
